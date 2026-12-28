@@ -1,0 +1,8 @@
+{
+  "_synthetic": true,
+  "_note": "Synthetic track capacities for the RakeLoom benchmark; no real railway data.",
+  "T1": { "length_mm": 60000, "weight_kg": 300000 },
+  "T2": { "length_mm": 15000, "weight_kg": 90000 },
+  "T3": { "length_mm": 100000, "weight_kg": 100000 },
+  "T4": { "length_mm": 40000, "weight_kg": 200000 }
+}

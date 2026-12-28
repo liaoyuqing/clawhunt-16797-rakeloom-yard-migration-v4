@@ -1,0 +1,13 @@
+diff --git a/crates/yardd/src/main.rs b/crates/yardd/src/main.rs
+index a6f2688..3ec507f 100644
+--- a/crates/yardd/src/main.rs
++++ b/crates/yardd/src/main.rs
+@@ -156,7 +156,7 @@ async fn lock_track_and_usage(tx: &mut Transaction<'_, Postgres>, track_id: &str
+         .await?;
+     let (cap_len, cap_wt) = cap.ok_or_else(|| ApiError::not_found("track_not_found", "track does not exist"))?;
+     let (used_len, used_wt): (i64, i64) = sqlx::query_as(
+-        "SELECT COALESCE(SUM(length_mm), 0)::bigint, COALESCE(SUM(weight_kg), 0)::bigint FROM track_occupancy WHERE track_id = $1 AND released_at IS NULL",
++        "SELECT COALESCE(SUM(length_mm), 0)::bigint, COALESCE(SUM(weight_kg), 0)::bigint FROM track_occupancy WHERE track_id = $1",
+     )
+     .bind(track_id)
+     .fetch_one(&mut **tx)

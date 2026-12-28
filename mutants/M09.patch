@@ -1,0 +1,13 @@
+diff --git a/crates/yardd/src/main.rs b/crates/yardd/src/main.rs
+index a6f2688..4bc6c84 100644
+--- a/crates/yardd/src/main.rs
++++ b/crates/yardd/src/main.rs
+@@ -119,7 +119,7 @@ fn check_task_in_shift(shift_starts: DateTime<Utc>, shift_ends: DateTime<Utc>, s
+ }
+ 
+ fn capacity_ok(used_len: i64, used_wt: i64, add_len: i64, add_wt: i64, cap_len: i64, cap_wt: i64) -> bool {
+-    used_len + add_len <= cap_len && used_wt + add_wt <= cap_wt
++    used_len + add_len < cap_len && used_wt + add_wt < cap_wt
+ }
+ 
+ async fn ensure_parent_done(tx: &mut Transaction<'_, Postgres>, depends_on: Option<&str>) -> ApiResult<()> {

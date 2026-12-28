@@ -1,0 +1,13 @@
+diff --git a/crates/cutoverd/src/main.rs b/crates/cutoverd/src/main.rs
+index b39e5c4..461012c 100644
+--- a/crates/cutoverd/src/main.rs
++++ b/crates/cutoverd/src/main.rs
+@@ -148,7 +148,7 @@ async fn replay(State(st): State<AppState>, headers: HeaderMap, Json(body): Json
+             }
+             Some((v, w, t, am, ak)) => {
+                 if v != r.entry_version || w != r.wagon_id || t != r.track_id || am != r.amount_mm || ak != r.amount_kg {
+-                    conflicts.push(r.entry_key.clone());
++                    let _ = &r.entry_key;
+                 }
+             }
+         }

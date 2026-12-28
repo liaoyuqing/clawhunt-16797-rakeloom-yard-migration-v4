@@ -1,0 +1,10 @@
+{
+  "files": {
+    "legacy_ledger.sql": "25e344c057342e8551b5f2769bbf18bf5fb7e381fdffaefa76ae3a4dd007036d",
+    "locos.json": "6f1db0eccb689f1a7fe06b99467ed92795f9e6e1211e6dc6c8ee9cc8064f25a8",
+    "seed_pg.sql": "8513b70adfffd1ccaa5db2f34448c21abd51878b822a9ad6000bfaab3d616317",
+    "tracks.json": "f1848f2f803f2431a4b1800585a972919c9bdeebb27d993f3eb019f91d481db4"
+  },
+  "locked_digest": "8a2da7114a1d181c1d2c2c54f6def324cb58db209aa57936e6b9e6dd3be41dc0",
+  "note": "Synthetic yard fixtures; digests are recomputed by /app/bin/probe_once.sh"
+}

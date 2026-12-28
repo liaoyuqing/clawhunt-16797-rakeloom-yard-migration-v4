@@ -1,0 +1,12 @@
+[package]
+name = "rakeloom-common"
+edition.workspace = true
+version.workspace = true
+
+[dependencies]
+axum.workspace = true
+chrono.workspace = true
+serde_json.workspace = true
+sha2.workspace = true
+hex.workspace = true
+sqlx.workspace = true

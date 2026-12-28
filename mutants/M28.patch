@@ -1,0 +1,15 @@
+diff --git a/crates/cutoverd/src/main.rs b/crates/cutoverd/src/main.rs
+index b39e5c4..894aec4 100644
+--- a/crates/cutoverd/src/main.rs
++++ b/crates/cutoverd/src/main.rs
+@@ -82,8 +82,8 @@ fn legacy_rows() -> ApiResult<Vec<LedgerRow>> {
+ 
+ fn canonical_line(r: &LedgerRow) -> String {
+     format!(
+-        "{}|{}|{}|{}|{}|{}",
+-        r.entry_key, r.entry_version, r.wagon_id, r.track_id, r.amount_mm, r.amount_kg
++        "{}|{}|{}|{}|{}",
++        r.entry_key, r.wagon_id, r.track_id, r.amount_mm, r.amount_kg
+     )
+ }
+ 

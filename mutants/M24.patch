@@ -1,0 +1,15 @@
+diff --git a/crates/arrivald/src/main.rs b/crates/arrivald/src/main.rs
+index bf1f890..0b74544 100644
+--- a/crates/arrivald/src/main.rs
++++ b/crates/arrivald/src/main.rs
+@@ -304,9 +304,7 @@ async fn issue_plan(State(st): State<AppState>, headers: HeaderMap, Path(plan_id
+     .await?;
+     let (arrival_id, hump_id, version, status, run_second) =
+         plan.ok_or_else(|| ApiError::not_found("plan_not_found", "plan does not exist"))?;
+-    if status != "draft" {
+-        return Err(ApiError::conflict("plan_immutable", "only draft plans can be issued"));
+-    }
++    let _ = &status;
+     let arrive_seq: i64 = sqlx::query_scalar("SELECT arrive_seq FROM arrivals WHERE id = $1")
+         .bind(&arrival_id)
+         .fetch_one(&mut *tx)

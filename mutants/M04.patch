@@ -1,0 +1,13 @@
+diff --git a/crates/arrivald/src/main.rs b/crates/arrivald/src/main.rs
+index bf1f890..da0c4ab 100644
+--- a/crates/arrivald/src/main.rs
++++ b/crates/arrivald/src/main.rs
+@@ -221,7 +221,7 @@ async fn create_plan(State(st): State<AppState>, headers: HeaderMap, Path(arriva
+         }
+     }
+     let version: i32 = sqlx::query_scalar(
+-        "SELECT COALESCE(MAX(version), 0) + 1 FROM hump_plans WHERE arrival_id = $1",
++        "SELECT COALESCE(MAX(version), 0) FROM hump_plans WHERE arrival_id = $1",
+     )
+     .bind(&arrival_id)
+     .fetch_one(&mut *tx)

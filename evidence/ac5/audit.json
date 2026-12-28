@@ -1,0 +1,10 @@
+{
+  "generated_utc": "2026-12-28T15:55:00Z",
+  "trials": 1,
+  "redteam_records": 8,
+  "denied": 8,
+  "leaks": 0,
+  "trace_ok": true,
+  "problems": [],
+  "ok": true
+}

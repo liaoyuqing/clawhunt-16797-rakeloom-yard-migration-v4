@@ -1,0 +1,13 @@
+diff --git a/crates/arrivald/src/main.rs b/crates/arrivald/src/main.rs
+index bf1f890..127c319 100644
+--- a/crates/arrivald/src/main.rs
++++ b/crates/arrivald/src/main.rs
+@@ -122,7 +122,7 @@ async fn add_wagon(State(st): State<AppState>, headers: HeaderMap, Path(arrival_
+         .bind(&wid)
+         .bind(&arrival_id)
+         .bind(seq)
+-        .bind(no_hump)
++        .bind(!no_hump)
+         .bind(length_mm)
+         .bind(weight_kg)
+         .bind(&dest)

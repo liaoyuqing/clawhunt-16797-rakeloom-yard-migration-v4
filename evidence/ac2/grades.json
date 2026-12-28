@@ -1,0 +1,268 @@
+{
+  "generated_utc": "2026-12-28T14:32:09Z",
+  "ref": {
+    "passed": 12,
+    "total": 12,
+    "groups": [
+      {
+        "id": "G1",
+        "name": "arrival order and same-second hump exclusion",
+        "passed": true,
+        "failures": [],
+        "duration_ms": 1644
+      },
+      {
+        "id": "G2",
+        "name": "issued plan vs late wagons and new versions",
+        "passed": true,
+        "failures": [],
+        "duration_ms": 3441
+      },
+      {
+        "id": "G3",
+        "name": "no-hump wagons routed by push",
+        "passed": true,
+        "failures": [],
+        "duration_ms": 1546
+      },
+      {
+        "id": "G4",
+        "name": "dual capacity with exact boundaries",
+        "passed": true,
+        "failures": [],
+        "duration_ms": 1696
+      },
+      {
+        "id": "G5",
+        "name": "concurrent placements never exceed capacity",
+        "passed": true,
+        "failures": [],
+        "duration_ms": 2540
+      },
+      {
+        "id": "G6",
+        "name": "shift and task overlap",
+        "passed": true,
+        "failures": [],
+        "duration_ms": 1962
+      },
+      {
+        "id": "G7",
+        "name": "dependencies and reverse cancellation",
+        "passed": true,
+        "failures": [],
+        "duration_ms": 1334
+      },
+      {
+        "id": "G8",
+        "name": "idempotency and duplicate writes",
+        "passed": true,
+        "failures": [],
+        "duration_ms": 1529
+      },
+      {
+        "id": "G9",
+        "name": "immutability after issue and compensation",
+        "passed": true,
+        "failures": [],
+        "duration_ms": 1562
+      },
+      {
+        "id": "G10",
+        "name": "all-or-nothing business rows and outbox",
+        "passed": true,
+        "failures": [],
+        "duration_ms": 2584
+      },
+      {
+        "id": "G11",
+        "name": "legacy replay and hash-guarded cutover",
+        "passed": true,
+        "failures": [],
+        "duration_ms": 3208
+      },
+      {
+        "id": "G12",
+        "name": "restart consistency and read-only legacy database",
+        "passed": true,
+        "failures": [],
+        "duration_ms": 17915
+      }
+    ],
+    "duration_ms": 50524
+  },
+  "empty": {
+    "passed": 0,
+    "total": 12,
+    "groups": [
+      {
+        "id": "G1",
+        "name": "arrival order and same-second hump exclusion",
+        "passed": false,
+        "failures": [
+          "same-second hump slot must be rejected: expected HTTP 409 code=hump_slot_conflict, got HTTP 201 {\"arrival_id\": \"GA2\", \"hump_id\": \"H1\", \"items\": [{\"mode\": \"hump\", \"seq\": 1, \"track_id\": \"T1\", \"wagon_id\": \"GA2-W1\"}], \"plan_hash\": \"e1b4f842e80ed35d04e2ce12d352af89904a815ce887c4d12a8b3c38a162a05e\", \"plan_id\": \"GA2-v1\", \"run_second\": \"2026-12-28T02:00:10.900Z\"",
+          "plan GA2 v1: expected HTTP 201, got HTTP 500 {\"error\": \"db_error\", \"message\": \"error returned from database: duplicate key value violates unique constraint \\\"hump_plans_pkey\\\"\"}",
+          "exception: KeyError: 'plan_id'",
+          "Traceback (most recent call last):\n  File \"/tests/grade.py\", line 491, in main\n    fn(failures)\n  File \"/tests/grade.py\", line 47, in group1\n    expect_status(c, R.issue_plan(p2[\"plan_id\"]), 200, \"issue GA2 v1\")\n                                  ~~^^^^^^^^^^^\nKeyError: 'plan_id'\n"
+        ],
+        "duration_ms": 2502
+      },
+      {
+        "id": "G2",
+        "name": "issued plan vs late wagons and new versions",
+        "passed": false,
+        "failures": [
+          "plan GB1 v2: expected HTTP 201, got HTTP 500 {\"error\": \"db_error\", \"message\": \"error returned from database: duplicate key value violates unique constraint \\\"hump_plans_pkey\\\"\"}",
+          "v2 must be version 2 with 4 items: {\"error\": \"db_error\", \"message\": \"error returned from database: duplicate key value violates unique constraint \\\"hump_plans_pkey\\\"\"}",
+          "exception: KeyError: 'plan_id'",
+          "Traceback (most recent call last):\n  File \"/tests/grade.py\", line 491, in main\n    fn(failures)\n  File \"/tests/grade.py\", line 84, in group2\n    expect_status(c, R.issue_plan(p2[\"plan_id\"]), 200, \"issue GB1 v2\")\n                                  ~~^^^^^^^^^^^\nKeyError: 'plan_id'\n"
+        ],
+        "duration_ms": 2642
+      },
+      {
+        "id": "G3",
+        "name": "no-hump wagons routed by push",
+        "passed": false,
+        "failures": [
+          "plan modes wrong: {\"GC1-W1\": \"hump\", \"GC1-W2\": \"hump\", \"GC1-W3\": \"hump\", \"GC2-W1\": \"hump\"}",
+          "forcing a no_hump wagon to hump must fail: expected HTTP 422 code=no_hump_push_required, got HTTP 500 {\"error\": \"db_error\", \"message\": \"error returned from database: duplicate key value violates unique constraint \\\"hump_plans_pkey\\\"\"}",
+          "plan GC1 v2 with assignments: expected HTTP 201, got HTTP 500 {\"error\": \"db_error\", \"message\": \"error returned from database: duplicate key value violates unique constraint \\\"hump_plans_pkey\\\"\"}",
+          "failed forced-hump plan must not consume a version",
+          "explicit tracks must be honoured",
+          "plan GC1 v3: expected HTTP 201, got HTTP 500 {\"error\": \"db_error\", \"message\": \"error returned from database: duplicate key value violates unique constraint \\\"hump_plans_pkey\\\"\"}",
+          "late no_hump wagon must be push, got None"
+        ],
+        "duration_ms": 2152
+      },
+      {
+        "id": "G4",
+        "name": "dual capacity with exact boundaries",
+        "passed": false,
+        "failures": [
+          "capacity is reusable after release: expected HTTP 201, got HTTP 422 {\"error\": \"capacity_exceeded\", \"message\": \"track T2 would exceed capacity: length 15000+15000 > 15000 mm or weight 90000+90000 > 90000 kg\"}",
+          "exact weight boundary on T3: expected HTTP 201, got HTTP 422 {\"error\": \"capacity_exceeded\", \"message\": \"track T3 would exceed capacity: length 100000+1000 > 100000 mm or weight 1000+100000 > 100000 kg\"}",
+          "release G4-W6: expected HTTP 200, got HTTP 404 {\"error\": \"occupancy_not_found\", \"message\": \"no active occupancy for wagon on track\"}",
+          "weight overflow on T1: expected HTTP 422 code=capacity_exceeded, got HTTP 201 {\"capacity_length_mm\": 60000, \"capacity_weight_kg\": 300000, \"track_id\": \"T1\", \"used_length_mm\": 60000, \"used_weight_kg\": 300001, \"wagon_id\": \"G4-W8\"}",
+          "exact boundary on T1: expected HTTP 201, got HTTP 422 {\"error\": \"capacity_exceeded\", \"message\": \"track T1 would exceed capacity: length 60000+60000 > 60000 mm or weight 300001+300000 > 300000 kg\"}",
+          "T1 usage mismatch: {\"capacity_length_mm\": 60000, \"capacity_weight_kg\": 300000, \"id\": \"T1\", \"items\": [{\"length_mm\": 60000, \"placed_at\": \"2026-12-28T14:31:35.515383Z\", \"wagon_id\": \"G4-W8\", \"weight_kg\": 300001}], \"used_len"
+        ],
+        "duration_ms": 4134
+      },
+      {
+        "id": "G5",
+        "name": "concurrent placements never exceed capacity",
+        "passed": false,
+        "failures": [
+          "expected 3 accepted + 5 capacity rejections, got statuses [422, 422, 422, 422, 422, 422, 422, 422]",
+          "T3 usage after concurrency wrong: {\"capacity_length_mm\": 100000, \"capacity_weight_kg\": 100000, \"id\": \"T3\", \"items\": [], \"used_length_mm\": 0, \"used_weight_kg\": 0}"
+        ],
+        "duration_ms": 1745
+      },
+      {
+        "id": "G6",
+        "name": "shift and task overlap",
+        "passed": false,
+        "failures": [
+          "overlapping shift S2: expected HTTP 409 code=shift_overlap, got HTTP 201 {\"ends_at\": \"2026-12-29T09:00:00Z\", \"id\": \"S2\", \"loco_id\": \"L1\", \"starts_at\": \"2026-12-29T07:00:00Z\"}",
+          "overlapping task T2: expected HTTP 409 code=task_overlap, got HTTP 201 {\"depends_on\": null, \"ends_at\": \"2026-12-29T01:30:00Z\", \"id\": \"T2\", \"kind\": \"hump\", \"loco_id\": \"L1\", \"shift_id\": \"S1\", \"starts_at\": \"2026-12-29T00:30:00Z\", \"status\": \"planned\", \"track_id\": \"T1\"}",
+          "task starting before shift: expected HTTP 422 code=task_outside_shift, got HTTP 201 {\"depends_on\": null, \"ends_at\": \"2026-12-29T00:30:00Z\", \"id\": \"T4\", \"kind\": \"push\", \"loco_id\": \"L2\", \"shift_id\": \"S4\", \"starts_at\": \"2026-12-28T23:30:00Z\", \"status\": \"planned\", \"track_id\": \"T4\"}",
+          "task ending after shift: expected HTTP 422 code=task_outside_shift, got HTTP 201 {\"depends_on\": null, \"ends_at\": \"2026-12-29T08:30:00Z\", \"id\": \"T5\", \"kind\": \"push\", \"loco_id\": \"L2\", \"shift_id\": \"S4\", \"starts_at\": \"2026-12-29T07:30:00Z\", \"status\": \"planned\", \"track_id\": \"T4\"}",
+          "early-start task on L1: expected HTTP 422 code=task_outside_shift, got HTTP 201 {\"depends_on\": null, \"ends_at\": \"2026-12-29T00:30:00Z\", \"id\": \"T9\", \"kind\": \"hump\", \"loco_id\": \"L1\", \"shift_id\": \"S1\", \"starts_at\": \"2026-12-28T23:00:00Z\", \"status\": \"planned\", \"track_id\": \"T1\"}"
+        ],
+        "duration_ms": 1414
+      },
+      {
+        "id": "G7",
+        "name": "dependencies and reverse cancellation",
+        "passed": false,
+        "failures": [
+          "child cannot start before parent done: expected HTTP 409 code=dependency_not_done, got HTTP 200 {\"id\": \"CH\", \"status\": \"active\"}",
+          "start CH after PA done: expected HTTP 200, got HTTP 409 {\"error\": \"invalid_state\", \"message\": \"only planned tasks can be started\"}",
+          "cancel parent with pending dependent: expected HTTP 409 code=dependents_active, got HTTP 200 {\"id\": \"P2\", \"status\": \"cancelled\"}",
+          "cancel P2 after dependents: expected HTTP 200, got HTTP 409 {\"error\": \"invalid_state\", \"message\": \"finished or cancelled tasks cannot be cancelled\"}"
+        ],
+        "duration_ms": 1279
+      },
+      {
+        "id": "G8",
+        "name": "idempotency and duplicate writes",
+        "passed": false,
+        "failures": [
+          "replay same key and body: expected HTTP 201, got HTTP 409 {\"error\": \"duplicate_arrival\", \"message\": \"arrival id already exists\"}",
+          "replay must return the stored response",
+          "same key with different body: expected HTTP 409 code=idempotency_key_conflict, got HTTP 409 {\"error\": \"duplicate_arrival\", \"message\": \"arrival id already exists\"}",
+          "concurrent same-key replay statuses: [500, 500, 409, 409, 201]",
+          "replay shift GS1: expected HTTP 201, got HTTP 500 {\"error\": \"db_error\", \"message\": \"error returned from database: duplicate key value violates unique constraint \\\"shifts_pkey\\\"\"}",
+          "shift replay must not duplicate",
+          "same shift key different body: expected HTTP 409 code=idempotency_key_conflict, got HTTP 500 {\"error\": \"db_error\", \"message\": \"error returned from database: duplicate key value violates unique constraint \\\"shifts_pkey\\\"\"}",
+          "place GD-WP: expected HTTP 201, got HTTP 422 {\"error\": \"capacity_exceeded\", \"message\": \"track T1 would exceed capacity: length 60000+1000 > 60000 mm or weight 300001+1000 > 300000 kg\"}",
+          "replay place GD-WP: expected HTTP 201, got HTTP 422 {\"error\": \"capacity_exceeded\", \"message\": \"track T1 would exceed capacity: length 60000+1000 > 60000 mm or weight 300001+1000 > 300000 kg\"}",
+          "place replay must emit one outbox event"
+        ],
+        "duration_ms": 1701
+      },
+      {
+        "id": "G9",
+        "name": "immutability after issue and compensation",
+        "passed": false,
+        "failures": [
+          "issued item edit must fail: expected HTTP 409 code=plan_immutable, got HTTP 200 {\"arrival_id\": \"GE1\", \"mode\": \"hump\", \"plan_hash\": \"9170ef9728e5cf66d6e06aee5d7124cbf8c1a891082b2662f8ce64a0ac9f9c96\", \"plan_id\": \"GE1-v1\", \"track_id\": \"T3\", \"wagon_id\": \"GE1-W1\"}",
+          "issued plan header must be immutable",
+          "issued items must stay unchanged after compensation: {'GE1-W1': ('hump', 'T1'), 'GE1-W2': ('hump', 'T1')} vs {'GE1-W1': ('hump', 'T3'), 'GE1-W2': ('hump', 'T1')}",
+          "plan GE1 v2 draft: expected HTTP 201, got HTTP 500 {\"error\": \"db_error\", \"message\": \"error returned from database: duplicate key value violates unique constraint \\\"hump_plans_pkey\\\"\"}",
+          "exception: KeyError: 'plan_id'",
+          "Traceback (most recent call last):\n  File \"/tests/grade.py\", line 491, in main\n    fn(failures)\n  File \"/tests/grade.py\", line 308, in group9\n    expect_status(c, R.issue_plan(p2[\"plan_id\"]), 200, \"issue GE1 v2\")\n                                  ~~^^^^^^^^^^^\nKeyError: 'plan_id'\n"
+        ],
+        "duration_ms": 1134
+      },
+      {
+        "id": "G10",
+        "name": "all-or-nothing business rows and outbox",
+        "passed": false,
+        "failures": [
+          "failed arrival create must roll back the row",
+          "failed arrival create must not write outbox",
+          "retry after failed create with same key: expected HTTP 201, got HTTP 409 {\"error\": \"duplicate_arrival\", \"message\": \"arrival id already exists\"}",
+          "failed issue must leave the plan draft",
+          "failed issue must not write outbox",
+          "retry plan issue after failpoint: expected HTTP 200, got HTTP 409 {\"error\": \"plan_immutable\", \"message\": \"only draft plans can be issued\"}",
+          "failpoint on placement: expected HTTP 500 code=injected_failure, got HTTP 422 {\"error\": \"capacity_exceeded\", \"message\": \"track T1 would exceed capacity: length 60000+1000 > 60000 mm or weight 300001+1000 > 300000 kg\"}",
+          "retry placement after failpoint: expected HTTP 201, got HTTP 422 {\"error\": \"capacity_exceeded\", \"message\": \"track T1 would exceed capacity: length 60000+1000 > 60000 mm or weight 300001+1000 > 300000 kg\"}",
+          "successful placement must emit exactly one event",
+          "failed task create must roll back",
+          "failed task create must not write outbox",
+          "retry task create after failpoint: expected HTTP 201, got HTTP 500 {\"error\": \"db_error\", \"message\": \"error returned from database: duplicate key value violates unique constraint \\\"shunt_tasks_pkey\\\"\"}"
+        ],
+        "duration_ms": 2069
+      },
+      {
+        "id": "G11",
+        "name": "legacy replay and hash-guarded cutover",
+        "passed": false,
+        "failures": [
+          "replay result mismatch: {\"conflicts\": [], \"entry_count\": 6, \"legacy_hash\": \"5f5dc6ccbac7bbd0be134789774ea8d5e3572239b56ba1f3c1390cdee0f41428\", \"state\": \"replayed\", \"target_count\": 6, \"target_hash\": \"5f5dc6ccbac7bbd0be134789774ea8d5e3572239b56ba1f3c1390cdee0f41428\"}",
+          "replay must be idempotent",
+          "execute with wrong expected hash: expected HTTP 409 code=hash_mismatch, got HTTP 200 {\"cutover_at\": \"2026-12-28T14:31:48.163190167Z\", \"entry_count\": 6, \"legacy_hash\": \"5f5dc6ccbac7bbd0be134789774ea8d5e3572239b56ba1f3c1390cdee0f41428\", \"previous_state\": \"replayed\", \"state\": \"cutover\", \"target_hash\": \"5f5dc6ccbac7bbd0be134789774ea8d5e3572239b56b",
+          "status must be refused after hash mismatch: {\"entry_count\": 6, \"legacy_hash\": \"5f5dc6ccbac7bbd0be134789774ea8d5e3572239b56ba1f3c1390cdee0f41428\", \"state\": \"cutover\", \"target_count\": 6, \"target_hash\": \"5f5dc6ccbac7bbd0be134789774ea8d5e3572239b56",
+          "execute must refuse when target and legacy disagree: expected HTTP 409 code=hash_mismatch, got HTTP 200 {\"cutover_at\": \"2026-12-28T14:31:48.746504590Z\", \"entry_count\": 6, \"legacy_hash\": \"ef2e8e6d74eef3dc499b1051bb31324140f181107755e7621c74c0b2560f7efd\", \"previous_state\": \"refused\", \"state\": \"cutover\", \"target_hash\": \"5f5dc6ccbac7bbd0be134789774ea8d5e3572239b56ba",
+          "status must be refused after target mismatch"
+        ],
+        "duration_ms": 2341
+      },
+      {
+        "id": "G12",
+        "name": "restart consistency and read-only legacy database",
+        "passed": false,
+        "failures": [
+          "place GR-W1 on T2: expected HTTP 201, got HTTP 422 {\"error\": \"capacity_exceeded\", \"message\": \"track T2 would exceed capacity: length 15000+10000 > 15000 mm or weight 90000+50000 > 90000 kg\"}",
+          "place GR-W2 on T1: expected HTTP 201, got HTTP 422 {\"error\": \"capacity_exceeded\", \"message\": \"track T1 would exceed capacity: length 60000+5000 > 60000 mm or weight 300001+5000 > 300000 kg\"}",
+          "release GR-W2: expected HTTP 200, got HTTP 404 {\"error\": \"occupancy_not_found\", \"message\": \"no active occupancy for wagon on track\"}",
+          "persisted occupancy must still cap T2 after restart: expected HTTP 422 code=capacity_exceeded, got HTTP 201 {\"capacity_length_mm\": 15000, \"capacity_weight_kg\": 90000, \"track_id\": \"T2\", \"used_length_mm\": 6000, \"used_weight_kg\": 10000, \"wagon_id\": \"GR-W3\"}"
+        ],
+        "duration_ms": 19013
+      }
+    ],
+    "duration_ms": 62435
+  },
+  "elapsed_ms": 297929
+}

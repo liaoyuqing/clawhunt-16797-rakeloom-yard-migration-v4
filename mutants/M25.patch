@@ -1,0 +1,28 @@
+diff --git a/crates/common/src/lib.rs b/crates/common/src/lib.rs
+index 310841f..46c110a 100644
+--- a/crates/common/src/lib.rs
++++ b/crates/common/src/lib.rs
+@@ -205,15 +205,19 @@ pub async fn finalize(
+     status: u16,
+     resp: &Value,
+ ) -> ApiResult<()> {
++    tx.commit().await?;
+     for (topic, aggregate_id, payload) in events {
+-        outbox_push(&mut tx, topic, aggregate_id, payload).await?;
++        sqlx::query("INSERT INTO outbox(topic, aggregate_id, payload) VALUES ($1, $2, $3)")
++            .bind(topic)
++            .bind(aggregate_id)
++            .bind(payload)
++            .execute(pool)
++            .await?;
+     }
+     if injected_failure(headers) {
+         return Err(ApiError::internal("injected_failure", "injected failure before commit"));
+     }
+-    idem.store(&mut tx, status, resp).await?;
+-    tx.commit().await?;
+-    let _ = pool;
++    let _ = (status, resp, idem);
+     Ok(())
+ }
+ 

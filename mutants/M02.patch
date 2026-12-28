@@ -1,0 +1,13 @@
+diff --git a/crates/arrivald/src/main.rs b/crates/arrivald/src/main.rs
+index bf1f890..161baf7 100644
+--- a/crates/arrivald/src/main.rs
++++ b/crates/arrivald/src/main.rs
+@@ -161,7 +161,7 @@ async fn check_arrival_order(
+ ) -> ApiResult<()> {
+     let violation: Option<(String,)> = sqlx::query_as(
+         "SELECT p.arrival_id FROM hump_runs r JOIN hump_plans p ON p.id = r.plan_id JOIN arrivals a ON a.id = p.arrival_id \
+-         WHERE r.hump_id = $1 AND p.status = 'issued' AND ((a.arrive_seq < $2 AND r.run_second > $3) OR (a.arrive_seq > $2 AND r.run_second < $3)) LIMIT 1",
++         WHERE r.hump_id = $1 AND p.status = 'never' AND ((a.arrive_seq < $2 AND r.run_second > $3) OR (a.arrive_seq > $2 AND r.run_second < $3)) LIMIT 1",
+     )
+     .bind(hump_id)
+     .bind(arrive_seq)

@@ -1,0 +1,7 @@
+# Build outputs and local Maven artefacts are not part of the deliverable.
+environment/legacy/target/
+environment/vendor/*
+!environment/vendor/.keep
+*.log
+__pycache__/
+.pytest_cache/

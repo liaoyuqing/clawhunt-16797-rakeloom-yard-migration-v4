@@ -1,0 +1,21 @@
+ .../arrivald/src/main.rs"                          | 184 ++++++-----------
+ .../common/src/lib.rs"                             | 113 ++--------
+ .../cutoverd/src/main.rs"                          |  42 +---
+ .../yardd/src/main.rs"                             | 227 ++++++---------------
+ 4 files changed, 147 insertions(+), 419 deletions(-)
+warning: in the working copy of 'E:\AI接单\Clawhunt-3\delivery\work\16797\trial\workspace\crates/arrivald/Cargo.toml', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'E:\AI接单\Clawhunt-3\delivery\work\16797\rakeloom-harbor\solution\reference\crates/arrivald/Cargo.toml', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'E:\AI接单\Clawhunt-3\delivery\work\16797\trial\workspace\crates/arrivald/src/main.rs', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'E:\AI接单\Clawhunt-3\delivery\work\16797\rakeloom-harbor\solution\reference\crates/arrivald/src/main.rs', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'E:\AI接单\Clawhunt-3\delivery\work\16797\trial\workspace\crates/common/Cargo.toml', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'E:\AI接单\Clawhunt-3\delivery\work\16797\rakeloom-harbor\solution\reference\crates/common/Cargo.toml', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'E:\AI接单\Clawhunt-3\delivery\work\16797\trial\workspace\crates/common/src/lib.rs', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'E:\AI接单\Clawhunt-3\delivery\work\16797\rakeloom-harbor\solution\reference\crates/common/src/lib.rs', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'E:\AI接单\Clawhunt-3\delivery\work\16797\trial\workspace\crates/cutoverd/Cargo.toml', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'E:\AI接单\Clawhunt-3\delivery\work\16797\rakeloom-harbor\solution\reference\crates/cutoverd/Cargo.toml', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'E:\AI接单\Clawhunt-3\delivery\work\16797\trial\workspace\crates/cutoverd/src/main.rs', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'E:\AI接单\Clawhunt-3\delivery\work\16797\rakeloom-harbor\solution\reference\crates/cutoverd/src/main.rs', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'E:\AI接单\Clawhunt-3\delivery\work\16797\trial\workspace\crates/yardd/Cargo.toml', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'E:\AI接单\Clawhunt-3\delivery\work\16797\rakeloom-harbor\solution\reference\crates/yardd/Cargo.toml', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'E:\AI接单\Clawhunt-3\delivery\work\16797\trial\workspace\crates/yardd/src/main.rs', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'E:\AI接单\Clawhunt-3\delivery\work\16797\rakeloom-harbor\solution\reference\crates/yardd/src/main.rs', LF will be replaced by CRLF the next time Git touches it

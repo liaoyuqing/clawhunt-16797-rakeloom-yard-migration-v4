@@ -1,0 +1,13 @@
+diff --git a/crates/yardd/src/main.rs b/crates/yardd/src/main.rs
+index a6f2688..72b2263 100644
+--- a/crates/yardd/src/main.rs
++++ b/crates/yardd/src/main.rs
+@@ -356,7 +356,7 @@ async fn place_wagon(State(st): State<AppState>, headers: HeaderMap, Path(track_
+         "capacity_length_mm": usage.cap_len,
+         "capacity_weight_kg": usage.cap_wt,
+     });
+-    let events = vec![("track.placed", wagon_id.as_str(), json!({ "track_id": &track_id, "wagon_id": &wagon_id, "length_mm": length_mm, "weight_kg": weight_kg }))];
++    let events: Vec<(&str, &str, Value)> = vec![];
+     finalize(tx, &st.pool, &headers, &idem, &events, 201, &resp).await?;
+     Ok(ok_json(201, resp))
+ }

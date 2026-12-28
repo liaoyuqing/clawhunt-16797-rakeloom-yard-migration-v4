@@ -1,0 +1,13 @@
+diff --git a/crates/yardd/src/main.rs b/crates/yardd/src/main.rs
+index a6f2688..7d4200e 100644
+--- a/crates/yardd/src/main.rs
++++ b/crates/yardd/src/main.rs
+@@ -393,7 +393,7 @@ async fn get_track(State(st): State<AppState>, Path(track_id): Path<String>) ->
+         .await?;
+     let (cap_len, cap_wt) = cap.ok_or_else(|| ApiError::not_found("track_not_found", "track does not exist"))?;
+     let items: Vec<(String, i64, i64, DateTime<Utc>)> = sqlx::query_as(
+-        "SELECT wagon_id, length_mm, weight_kg, placed_at FROM track_occupancy WHERE track_id = $1 AND released_at IS NULL ORDER BY placed_at ASC, wagon_id ASC",
++        "SELECT wagon_id, length_mm, weight_kg, placed_at FROM track_occupancy WHERE track_id = $1 ORDER BY placed_at ASC, wagon_id ASC",
+     )
+     .bind(&track_id)
+     .fetch_all(&st.pool)

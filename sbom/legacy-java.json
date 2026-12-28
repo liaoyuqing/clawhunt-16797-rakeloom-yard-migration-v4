@@ -1,0 +1,167 @@
+{
+  "component": "yard-monolith classpath (Spring Boot 2.7.18 fat jar)",
+  "source": "Maven Central via environment/legacy/pom.xml",
+  "jar_sha256": "e0171165f25cb40c24fc52aa1e4299e436ee92bb246d05766f7616b62931326b",
+  "packages": [
+    {
+      "file": "spring-boot-2.7.18.jar",
+      "license": "Apache-2.0",
+      "sha256": null
+    },
+    {
+      "file": "spring-boot-autoconfigure-2.7.18.jar",
+      "license": "Apache-2.0",
+      "sha256": null
+    },
+    {
+      "file": "logback-classic-1.2.12.jar",
+      "license": "EPL-1.0 OR LGPL-2.1-only",
+      "sha256": null
+    },
+    {
+      "file": "logback-core-1.2.12.jar",
+      "license": "EPL-1.0 OR LGPL-2.1-only",
+      "sha256": null
+    },
+    {
+      "file": "log4j-to-slf4j-2.17.2.jar",
+      "license": "Apache-2.0",
+      "sha256": null
+    },
+    {
+      "file": "log4j-api-2.17.2.jar",
+      "license": "Apache-2.0",
+      "sha256": null
+    },
+    {
+      "file": "jul-to-slf4j-1.7.36.jar",
+      "license": "MIT",
+      "sha256": null
+    },
+    {
+      "file": "jakarta.annotation-api-1.3.5.jar",
+      "license": "EPL-2.0 OR GPL-2.0-only WITH Classpath-exception-2.0",
+      "sha256": null
+    },
+    {
+      "file": "spring-core-5.3.31.jar",
+      "license": "Apache-2.0",
+      "sha256": null
+    },
+    {
+      "file": "spring-jcl-5.3.31.jar",
+      "license": "Apache-2.0",
+      "sha256": null
+    },
+    {
+      "file": "snakeyaml-1.30.jar",
+      "license": "Apache-2.0",
+      "sha256": null
+    },
+    {
+      "file": "jackson-databind-2.13.5.jar",
+      "license": "Apache-2.0",
+      "sha256": null
+    },
+    {
+      "file": "jackson-annotations-2.13.5.jar",
+      "license": "Apache-2.0",
+      "sha256": null
+    },
+    {
+      "file": "jackson-core-2.13.5.jar",
+      "license": "Apache-2.0",
+      "sha256": null
+    },
+    {
+      "file": "jackson-datatype-jdk8-2.13.5.jar",
+      "license": "Apache-2.0",
+      "sha256": null
+    },
+    {
+      "file": "jackson-datatype-jsr310-2.13.5.jar",
+      "license": "Apache-2.0",
+      "sha256": null
+    },
+    {
+      "file": "jackson-module-parameter-names-2.13.5.jar",
+      "license": "Apache-2.0",
+      "sha256": null
+    },
+    {
+      "file": "tomcat-embed-core-9.0.83.jar",
+      "license": "Apache-2.0",
+      "sha256": null
+    },
+    {
+      "file": "tomcat-embed-el-9.0.83.jar",
+      "license": "Apache-2.0",
+      "sha256": null
+    },
+    {
+      "file": "tomcat-embed-websocket-9.0.83.jar",
+      "license": "Apache-2.0",
+      "sha256": null
+    },
+    {
+      "file": "spring-web-5.3.31.jar",
+      "license": "Apache-2.0",
+      "sha256": null
+    },
+    {
+      "file": "spring-beans-5.3.31.jar",
+      "license": "Apache-2.0",
+      "sha256": null
+    },
+    {
+      "file": "spring-webmvc-5.3.31.jar",
+      "license": "Apache-2.0",
+      "sha256": null
+    },
+    {
+      "file": "spring-aop-5.3.31.jar",
+      "license": "Apache-2.0",
+      "sha256": null
+    },
+    {
+      "file": "spring-context-5.3.31.jar",
+      "license": "Apache-2.0",
+      "sha256": null
+    },
+    {
+      "file": "spring-expression-5.3.31.jar",
+      "license": "Apache-2.0",
+      "sha256": null
+    },
+    {
+      "file": "HikariCP-4.0.3.jar",
+      "license": "Apache-2.0",
+      "sha256": null
+    },
+    {
+      "file": "slf4j-api-1.7.36.jar",
+      "license": "MIT",
+      "sha256": null
+    },
+    {
+      "file": "spring-jdbc-5.3.31.jar",
+      "license": "Apache-2.0",
+      "sha256": null
+    },
+    {
+      "file": "spring-tx-5.3.31.jar",
+      "license": "Apache-2.0",
+      "sha256": null
+    },
+    {
+      "file": "mysql-connector-j-8.0.33.jar",
+      "license": "GPL-2.0-only WITH Universal-FOSS-exception-1.0",
+      "sha256": null
+    },
+    {
+      "file": "spring-boot-jarmode-layertools-2.7.18.jar",
+      "license": "Apache-2.0",
+      "sha256": null
+    }
+  ]
+}

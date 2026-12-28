@@ -1,0 +1,13 @@
+diff --git a/crates/yardd/src/main.rs b/crates/yardd/src/main.rs
+index a6f2688..baff410 100644
+--- a/crates/yardd/src/main.rs
++++ b/crates/yardd/src/main.rs
+@@ -112,7 +112,7 @@ async fn check_task_overlap(tx: &mut Transaction<'_, Postgres>, loco_id: &str, s
+ }
+ 
+ fn check_task_in_shift(shift_starts: DateTime<Utc>, shift_ends: DateTime<Utc>, starts_at: DateTime<Utc>, ends_at: DateTime<Utc>) -> ApiResult<()> {
+-    if starts_at < shift_starts || ends_at > shift_ends {
++    if ends_at > shift_ends {
+         return Err(ApiError::unprocessable("task_outside_shift", "task must lie inside its shift window"));
+     }
+     Ok(())

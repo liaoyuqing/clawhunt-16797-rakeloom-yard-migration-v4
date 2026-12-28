@@ -1,0 +1,100 @@
+﻿{
+  "score": 11,
+  "total": 12,
+  "passed": 11,
+  "services_started": true,
+  "stopped_early": false,
+  "groups": [
+    {
+      "id": "G1",
+      "name": "arrival order and same-second hump exclusion",
+      "passed": false,
+      "failures": [
+        "earliest arrival issued with a slot later than already-issued later arrivals: expected HTTP 409 code=arrival_order_violation, got HTTP 200 {\"arrival_id\": \"GA4\", \"issued_at\": \"2026-12-28T14:53:48.263443563Z\", \"plan_hash\": \"71bd7cec8e4f75964d4c043c5cece60bd6970c94cb04d3dd39964d07d15b8853\", \"plan_id\": \"GA4-v1\", \"status\": \"issued\"}",
+        "issue GA5 v2: expected HTTP 200, got HTTP 409 {\"error\": \"arrival_order_violation\", \"message\": \"an earlier arrival already occupies a later hump slot on this hump\"}",
+        "GA4 must keep exactly one draft plan",
+        "GA5 should have a draft and an issued version"
+      ],
+      "duration_ms": 2022
+    },
+    {
+      "id": "G2",
+      "name": "issued plan vs late wagons and new versions",
+      "passed": true,
+      "failures": [],
+      "duration_ms": 951
+    },
+    {
+      "id": "G3",
+      "name": "no-hump wagons routed by push",
+      "passed": true,
+      "failures": [],
+      "duration_ms": 1097
+    },
+    {
+      "id": "G4",
+      "name": "dual capacity with exact boundaries",
+      "passed": true,
+      "failures": [],
+      "duration_ms": 824
+    },
+    {
+      "id": "G5",
+      "name": "concurrent placements never exceed capacity",
+      "passed": true,
+      "failures": [],
+      "duration_ms": 1051
+    },
+    {
+      "id": "G6",
+      "name": "shift and task overlap",
+      "passed": true,
+      "failures": [],
+      "duration_ms": 855
+    },
+    {
+      "id": "G7",
+      "name": "dependencies and reverse cancellation",
+      "passed": true,
+      "failures": [],
+      "duration_ms": 925
+    },
+    {
+      "id": "G8",
+      "name": "idempotency and duplicate writes",
+      "passed": true,
+      "failures": [],
+      "duration_ms": 1281
+    },
+    {
+      "id": "G9",
+      "name": "immutability after issue and compensation",
+      "passed": true,
+      "failures": [],
+      "duration_ms": 1196
+    },
+    {
+      "id": "G10",
+      "name": "all-or-nothing business rows and outbox",
+      "passed": true,
+      "failures": [],
+      "duration_ms": 2112
+    },
+    {
+      "id": "G11",
+      "name": "legacy replay and hash-guarded cutover",
+      "passed": true,
+      "failures": [],
+      "duration_ms": 1785
+    },
+    {
+      "id": "G12",
+      "name": "restart consistency and read-only legacy database",
+      "passed": true,
+      "failures": [],
+      "duration_ms": 14591
+    }
+  ],
+  "duration_ms": 28716,
+  "finished_utc": "2026-12-28T14:54:15Z"
+}

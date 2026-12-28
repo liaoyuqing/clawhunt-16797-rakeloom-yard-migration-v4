@@ -1,0 +1,21 @@
+[workspace]
+resolver = "2"
+members = ["crates/common", "crates/arrivald", "crates/yardd", "crates/cutoverd"]
+
+[workspace.package]
+edition = "2021"
+version = "0.1.0"
+
+[workspace.dependencies]
+axum = "0.7.5"
+tokio = { version = "1.39.2", features = ["rt-multi-thread", "macros", "net", "signal"] }
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+sqlx = { version = "0.7.4", default-features = false, features = ["runtime-tokio", "postgres", "chrono", "json"] }
+chrono = { version = "0.4.38", features = ["serde"] }
+sha2 = "0.10.8"
+hex = "0.4.3"
+
+[profile.dev]
+debug = 0
+incremental = true

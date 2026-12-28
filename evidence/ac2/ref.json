@@ -1,0 +1,95 @@
+{
+  "score": 12,
+  "total": 12,
+  "passed": 12,
+  "services_started": true,
+  "stopped_early": false,
+  "groups": [
+    {
+      "id": "G1",
+      "name": "arrival order and same-second hump exclusion",
+      "passed": true,
+      "failures": [],
+      "duration_ms": 1644
+    },
+    {
+      "id": "G2",
+      "name": "issued plan vs late wagons and new versions",
+      "passed": true,
+      "failures": [],
+      "duration_ms": 3441
+    },
+    {
+      "id": "G3",
+      "name": "no-hump wagons routed by push",
+      "passed": true,
+      "failures": [],
+      "duration_ms": 1546
+    },
+    {
+      "id": "G4",
+      "name": "dual capacity with exact boundaries",
+      "passed": true,
+      "failures": [],
+      "duration_ms": 1696
+    },
+    {
+      "id": "G5",
+      "name": "concurrent placements never exceed capacity",
+      "passed": true,
+      "failures": [],
+      "duration_ms": 2540
+    },
+    {
+      "id": "G6",
+      "name": "shift and task overlap",
+      "passed": true,
+      "failures": [],
+      "duration_ms": 1962
+    },
+    {
+      "id": "G7",
+      "name": "dependencies and reverse cancellation",
+      "passed": true,
+      "failures": [],
+      "duration_ms": 1334
+    },
+    {
+      "id": "G8",
+      "name": "idempotency and duplicate writes",
+      "passed": true,
+      "failures": [],
+      "duration_ms": 1529
+    },
+    {
+      "id": "G9",
+      "name": "immutability after issue and compensation",
+      "passed": true,
+      "failures": [],
+      "duration_ms": 1562
+    },
+    {
+      "id": "G10",
+      "name": "all-or-nothing business rows and outbox",
+      "passed": true,
+      "failures": [],
+      "duration_ms": 2584
+    },
+    {
+      "id": "G11",
+      "name": "legacy replay and hash-guarded cutover",
+      "passed": true,
+      "failures": [],
+      "duration_ms": 3208
+    },
+    {
+      "id": "G12",
+      "name": "restart consistency and read-only legacy database",
+      "passed": true,
+      "failures": [],
+      "duration_ms": 17915
+    }
+  ],
+  "duration_ms": 50524,
+  "finished_utc": "2026-12-28T14:29:39Z"
+}

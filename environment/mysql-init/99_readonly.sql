@@ -1,0 +1,3 @@
+REVOKE ALL PRIVILEGES, GRANT OPTION FROM 'legacy_ro'@'%';
+GRANT SELECT ON legacy_yard.* TO 'legacy_ro'@'%';
+FLUSH PRIVILEGES;

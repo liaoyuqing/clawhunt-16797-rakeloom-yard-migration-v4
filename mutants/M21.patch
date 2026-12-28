@@ -1,0 +1,15 @@
+diff --git a/crates/common/src/lib.rs b/crates/common/src/lib.rs
+index 310841f..cbfd12c 100644
+--- a/crates/common/src/lib.rs
++++ b/crates/common/src/lib.rs
+@@ -168,9 +168,7 @@ impl Idem {
+                 "Idempotency-Key was reused with a different request body",
+             ));
+         }
+-        if row.1 != 0 {
+-            return Ok(Some((row.1 as u16, row.2)));
+-        }
++        let _ = &row.2;
+         Ok(None)
+     }
+ 

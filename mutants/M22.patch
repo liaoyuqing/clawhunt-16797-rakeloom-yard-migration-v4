@@ -1,0 +1,15 @@
+diff --git a/crates/arrivald/src/main.rs b/crates/arrivald/src/main.rs
+index bf1f890..d7cd0f8 100644
+--- a/crates/arrivald/src/main.rs
++++ b/crates/arrivald/src/main.rs
+@@ -414,9 +414,7 @@ async fn update_plan_item(State(st): State<AppState>, headers: HeaderMap, Path((
+         .fetch_optional(&mut *tx)
+         .await?;
+     let (status, arrival_id) = plan.ok_or_else(|| ApiError::not_found("plan_not_found", "plan does not exist"))?;
+-    if status != "draft" {
+-        return Err(ApiError::conflict("plan_immutable", "issued plans cannot be modified; record a compensation instead"));
+-    }
++    let _ = &status;
+     let item: Option<(String, String)> = sqlx::query_as("SELECT mode, track_id FROM hump_plan_items WHERE plan_id = $1 AND wagon_id = $2")
+         .bind(&plan_id)
+         .bind(&wagon_id)

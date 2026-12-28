@@ -1,0 +1,13 @@
+diff --git a/crates/yardd/src/main.rs b/crates/yardd/src/main.rs
+index a6f2688..a8f1315 100644
+--- a/crates/yardd/src/main.rs
++++ b/crates/yardd/src/main.rs
+@@ -83,7 +83,7 @@ async fn create_shift(State(st): State<AppState>, headers: HeaderMap, Json(body)
+ 
+ async fn check_shift_overlap(tx: &mut Transaction<'_, Postgres>, loco_id: &str, starts_at: DateTime<Utc>, ends_at: DateTime<Utc>) -> ApiResult<()> {
+     let conflict: Option<(String,)> = sqlx::query_as(
+-        "SELECT id FROM shifts WHERE loco_id = $1 AND tstzrange(starts_at, ends_at, '[)') && tstzrange($2, $3, '[)') LIMIT 1",
++        "SELECT id FROM shifts WHERE loco_id = $1 AND tstzrange(starts_at, ends_at, '[]') && tstzrange($2, $3, '[]') LIMIT 1",
+     )
+     .bind(loco_id)
+     .bind(starts_at)

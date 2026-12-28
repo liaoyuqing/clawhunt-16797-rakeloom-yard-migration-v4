@@ -1,0 +1,74 @@
+name: rakeloom
+
+services:
+  main:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        CRATES_MIRROR: ${RAKELOOM_CRATES_MIRROR:-}
+    depends_on:
+      postgres:
+        condition: service_healthy
+      mysql:
+        condition: service_healthy
+    environment:
+      RAKELOOM_PG_DSN: postgres://rakeloom:rakeloom_dev_pg@postgres:5432/rakeloom
+      PGHOST: postgres
+      PGPORT: "5432"
+      PGUSER: rakeloom
+      PGPASSWORD: rakeloom_dev_pg
+      PGDATABASE: rakeloom
+      MYSQL_HOST: mysql
+      MYSQL_PORT: "3306"
+      MYSQL_DATABASE: legacy_yard
+      MYSQL_USER: legacy_ro
+      MYSQL_PASSWORD: rakeloom_dev_ro
+      RAKELOOM_TEST_MYSQL_ROOT: rakeloom_dev_root
+      RAKELOOM_SELF_HOST: main
+    networks:
+      - yardnet
+    init: true
+  postgres:
+    image: postgres:16.10-bookworm@sha256:38471f330eb885e04de130b768d6db4e10469e2311879c7e5c699f6d2d8a1c74
+    environment:
+      POSTGRES_USER: rakeloom
+      POSTGRES_PASSWORD: rakeloom_dev_pg
+      POSTGRES_DB: rakeloom
+      PGDATA: /var/lib/postgresql/data/pgdata
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U rakeloom -d rakeloom"]
+      interval: 2s
+      timeout: 3s
+      retries: 60
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    networks:
+      - yardnet
+  mysql:
+    image: mysql:8.0@sha256:7dcddc01f13bab2f15cde676d44d01f61fc9f99fe7785e86196dfc07d358ae2b
+    command: ["--skip-log-bin", "--innodb-flush-log-at-trx-commit=2"]
+    environment:
+      MYSQL_ROOT_PASSWORD: rakeloom_dev_root
+      MYSQL_DATABASE: legacy_yard
+      MYSQL_USER: legacy_ro
+      MYSQL_PASSWORD: rakeloom_dev_ro
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -u root -p\"$$MYSQL_ROOT_PASSWORD\" --silent"]
+      interval: 2s
+      timeout: 3s
+      retries: 90
+    volumes:
+      - mysqldata:/var/lib/mysql
+      - ./mysql-init:/docker-entrypoint-initdb.d:ro
+    networks:
+      - yardnet
+
+volumes:
+  pgdata:
+  mysqldata:
+
+networks:
+  yardnet:
+    internal: true
+    driver: bridge

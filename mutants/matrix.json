@@ -1,0 +1,226 @@
+[
+  {
+    "id": "M01",
+    "group": "G1",
+    "file": "crates/arrivald/src/main.rs",
+    "description": "hump run second is no longer truncated to the whole second",
+    "patch": "M01.patch"
+  },
+  {
+    "id": "M02",
+    "group": "G1",
+    "file": "crates/arrivald/src/main.rs",
+    "description": "arrival-order guard never matches issued plans",
+    "patch": "M02.patch"
+  },
+  {
+    "id": "M03",
+    "group": "G2",
+    "file": "crates/arrivald/src/main.rs",
+    "description": "stale draft coverage check disabled",
+    "patch": "M03.patch"
+  },
+  {
+    "id": "M04",
+    "group": "G2",
+    "file": "crates/arrivald/src/main.rs",
+    "description": "next plan version reuses the current maximum version",
+    "patch": "M04.patch"
+  },
+  {
+    "id": "M05",
+    "group": "G3",
+    "file": "crates/arrivald/src/main.rs",
+    "description": "plan_mode ignores the no_hump flag",
+    "patch": "M05.patch"
+  },
+  {
+    "id": "M06",
+    "group": "G3",
+    "file": "crates/arrivald/src/main.rs",
+    "description": "forcing a no_hump wagon onto the hump is accepted",
+    "patch": "M06.patch"
+  },
+  {
+    "id": "M07",
+    "group": "G3",
+    "file": "crates/arrivald/src/main.rs",
+    "description": "late wagon registration stores an inverted no_hump flag",
+    "patch": "M07.patch"
+  },
+  {
+    "id": "M08",
+    "group": "G4",
+    "file": "crates/yardd/src/main.rs",
+    "description": "capacity check ignores the weight dimension",
+    "patch": "M08.patch"
+  },
+  {
+    "id": "M09",
+    "group": "G4",
+    "file": "crates/yardd/src/main.rs",
+    "description": "capacity boundary becomes strict instead of inclusive",
+    "patch": "M09.patch"
+  },
+  {
+    "id": "M10",
+    "group": "G4",
+    "file": "crates/yardd/src/main.rs",
+    "description": "released occupancies still count towards track usage",
+    "patch": "M10.patch"
+  },
+  {
+    "id": "M11",
+    "group": "G5",
+    "file": "crates/yardd/src/main.rs",
+    "description": "track row is read without FOR UPDATE",
+    "patch": "M11.patch"
+  },
+  {
+    "id": "M12",
+    "group": "G5",
+    "file": "crates/yardd/src/main.rs",
+    "description": "track row lock weakened from FOR UPDATE to FOR SHARE",
+    "patch": "M12.patch"
+  },
+  {
+    "id": "M13",
+    "group": "G6",
+    "file": "crates/yardd/src/main.rs",
+    "description": "shift overlap check uses closed intervals",
+    "patch": "M13.patch"
+  },
+  {
+    "id": "M14",
+    "group": "G6",
+    "file": "crates/yardd/src/main.rs",
+    "description": "task overlap query lets cancelled tasks block the loco",
+    "patch": "M14.patch"
+  },
+  {
+    "id": "M15",
+    "group": "G6",
+    "file": "crates/yardd/src/main.rs",
+    "description": "task-in-shift check ignores the start boundary",
+    "patch": "M15.patch"
+  },
+  {
+    "id": "M16",
+    "group": "G6",
+    "file": "crates/yardd/src/main.rs",
+    "description": "task overlap check uses closed intervals",
+    "patch": "M16.patch"
+  },
+  {
+    "id": "M17",
+    "group": "G7",
+    "file": "crates/yardd/src/main.rs",
+    "description": "start no longer requires the parent task to be done",
+    "patch": "M17.patch"
+  },
+  {
+    "id": "M18",
+    "group": "G7",
+    "file": "crates/yardd/src/main.rs",
+    "description": "cancellation no longer looks for active dependents",
+    "patch": "M18.patch"
+  },
+  {
+    "id": "M19",
+    "group": "G7",
+    "file": "crates/yardd/src/main.rs",
+    "description": "dependency start-time guard disabled",
+    "patch": "M19.patch"
+  },
+  {
+    "id": "M20",
+    "group": "G8",
+    "file": "crates/common/src/lib.rs",
+    "description": "idempotency lookup skips the request-hash comparison",
+    "patch": "M20.patch"
+  },
+  {
+    "id": "M21",
+    "group": "G8",
+    "file": "crates/common/src/lib.rs",
+    "description": "stored idempotent responses are never replayed",
+    "patch": "M21.patch"
+  },
+  {
+    "id": "M22",
+    "group": "G9",
+    "file": "crates/arrivald/src/main.rs",
+    "description": "issued plan items can still be edited",
+    "patch": "M22.patch"
+  },
+  {
+    "id": "M23",
+    "group": "G9",
+    "file": "crates/arrivald/src/main.rs",
+    "description": "compensation writes through to the issued plan item",
+    "patch": "M23.patch"
+  },
+  {
+    "id": "M24",
+    "group": "G9",
+    "file": "crates/arrivald/src/main.rs",
+    "description": "an already issued plan can be issued again",
+    "patch": "M24.patch"
+  },
+  {
+    "id": "M25",
+    "group": "G10",
+    "file": "crates/common/src/lib.rs",
+    "description": "finalize commits business rows before writing outbox and checking the failpoint",
+    "patch": "M25.patch"
+  },
+  {
+    "id": "M26",
+    "group": "G10",
+    "file": "crates/common/src/lib.rs",
+    "description": "the pre_outbox failure injection is ignored",
+    "patch": "M26.patch"
+  },
+  {
+    "id": "M27",
+    "group": "G10",
+    "file": "crates/yardd/src/main.rs",
+    "description": "placement no longer emits its outbox event",
+    "patch": "M27.patch"
+  },
+  {
+    "id": "M28",
+    "group": "G11",
+    "file": "crates/cutoverd/src/main.rs",
+    "description": "canonical legacy line omits entry_version",
+    "patch": "M28.patch"
+  },
+  {
+    "id": "M29",
+    "group": "G11",
+    "file": "crates/cutoverd/src/main.rs",
+    "description": "cutover_allowed always returns true",
+    "patch": "M29.patch"
+  },
+  {
+    "id": "M30",
+    "group": "G11",
+    "file": "crates/cutoverd/src/main.rs",
+    "description": "replay stops recording conflicting legacy keys",
+    "patch": "M30.patch"
+  },
+  {
+    "id": "M31",
+    "group": "G11",
+    "file": "crates/cutoverd/src/main.rs",
+    "description": "ledger hash iterates rows in reverse order",
+    "patch": "M31.patch"
+  },
+  {
+    "id": "M32",
+    "group": "G12",
+    "file": "crates/yardd/src/main.rs",
+    "description": "GET track reports released occupancies as active",
+    "patch": "M32.patch"
+  }
+]

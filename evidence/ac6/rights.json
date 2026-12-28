@@ -1,0 +1,24 @@
+{
+  "generated_utc": "2026-12-28T15:54:59Z",
+  "files_scanned": 165,
+  "secret_pattern_hits": [],
+  "pii_pattern_hits": [],
+  "license": "Apache-2.0",
+  "ai_train_allowed": true,
+  "sbom_packages": 213,
+  "unknown_licenses": 0,
+  "synthetic_files": 5,
+  "third_party": [
+    "OpenJDK 11 (Temurin JRE 11.0.33.1+1)",
+    "Spring Boot 2.7.18",
+    "mysql-connector-j 8.0.33",
+    "PostgreSQL 16.10",
+    "MySQL 8.0",
+    "Rust 1.80.0",
+    "axum 0.7.5",
+    "sqlx 0.7.4",
+    "Cargo.lock packages"
+  ],
+  "problems": [],
+  "ok": true
+}

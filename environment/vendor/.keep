@@ -1,0 +1,1 @@
+Place `cargo vendor --locked` output for environment/workspace in this directory to build the image without crates.io access; otherwise the Dockerfile vendors crates itself.

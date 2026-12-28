@@ -1,0 +1,377 @@
+diff --git a/crates/arrivald/src/main.rs b/crates/arrivald/src/main.rs
+index cf1ff4e..bf1f890 100644
+--- a/crates/arrivald/src/main.rs
++++ b/crates/arrivald/src/main.rs
+@@ -134,19 +134,46 @@ async fn add_wagon(State(st): State<AppState>, headers: HeaderMap, Path(arrival_
+     Ok(ok_json(201, resp))
+ }
+ 
+-fn plan_mode(_no_hump: bool, requested: Option<&str>) -> ApiResult<String> {
++fn plan_mode(no_hump: bool, requested: Option<&str>) -> ApiResult<String> {
++    if no_hump {
++        if let Some(m) = requested {
++            if m != "push" {
++                return Err(ApiError::unprocessable(
++                    "no_hump_push_required",
++                    "no_hump wagons must be routed by push, not hump",
++                ));
++            }
++        }
++        return Ok("push".to_string());
++    }
+     match requested {
+         Some("push") => Ok("push".to_string()),
+-        _ => Ok("hump".to_string()),
++        Some("hump") | None => Ok("hump".to_string()),
++        Some(_) => Err(ApiError::bad_request("invalid_mode", "mode must be hump or push")),
+     }
+ }
+ 
+ async fn check_arrival_order(
+-    _tx: &mut Transaction<'_, Postgres>,
+-    _hump_id: &str,
+-    _arrive_seq: i64,
+-    _run_second: DateTime<Utc>,
++    tx: &mut Transaction<'_, Postgres>,
++    hump_id: &str,
++    arrive_seq: i64,
++    run_second: DateTime<Utc>,
+ ) -> ApiResult<()> {
++    let violation: Option<(String,)> = sqlx::query_as(
++        "SELECT p.arrival_id FROM hump_runs r JOIN hump_plans p ON p.id = r.plan_id JOIN arrivals a ON a.id = p.arrival_id \
++         WHERE r.hump_id = $1 AND p.status = 'issued' AND ((a.arrive_seq < $2 AND r.run_second > $3) OR (a.arrive_seq > $2 AND r.run_second < $3)) LIMIT 1",
++    )
++    .bind(hump_id)
++    .bind(arrive_seq)
++    .bind(run_second)
++    .fetch_optional(&mut **tx)
++    .await?;
++    if violation.is_some() {
++        return Err(ApiError::conflict(
++            "arrival_order_violation",
++            "an earlier arrival already holds a later hump slot on this hump",
++        ));
++    }
+     Ok(())
+ }
+ 
+@@ -155,7 +182,7 @@ async fn create_plan(State(st): State<AppState>, headers: HeaderMap, Path(arriva
+     let idem = idem_begin(&scope, &headers, &body)?;
+     let hump_id = need_str(&body, "hump_id")?;
+     let plan_second_raw = parse_ts(&need_str(&body, "plan_second")?)?;
+-    let run_second = plan_second_raw;
++    let run_second = truncate_second(plan_second_raw);
+     let assignments = body.get("assignments").and_then(|a| a.as_array()).cloned().unwrap_or_default();
+     let mut tx = st.pool.begin().await?;
+     if let Some((status, cached)) = idem.open(&mut tx).await? {
+@@ -193,7 +220,12 @@ async fn create_plan(State(st): State<AppState>, headers: HeaderMap, Path(arriva
+             ));
+         }
+     }
+-    let version: i32 = 1;
++    let version: i32 = sqlx::query_scalar(
++        "SELECT COALESCE(MAX(version), 0) + 1 FROM hump_plans WHERE arrival_id = $1",
++    )
++    .bind(&arrival_id)
++    .fetch_one(&mut *tx)
++    .await?;
+     let plan_id = format!("{}-v{}", arrival_id, version);
+     let mut items: Vec<(String, i32, String, String)> = Vec::new();
+     for (wid, seq, no_hump) in &wagons {
+@@ -355,14 +387,7 @@ async fn compensate_plan(State(st): State<AppState>, headers: HeaderMap, Path(pl
+     .bind(&reason)
+     .fetch_one(&mut *tx)
+     .await?;
+-    if let Some(ref tt) = to_track {
+-        sqlx::query("UPDATE hump_plan_items SET track_id = $3 WHERE plan_id = $1 AND wagon_id = $2")
+-            .bind(&plan_id)
+-            .bind(&wagon_id)
+-            .bind(tt)
+-            .execute(&mut *tx)
+-            .await?;
+-    }
++    // The issued plan row and its items stay untouched; the correction lives in plan_compensations.
+     let resp = json!({
+         "compensation_id": inserted.0,
+         "plan_id": &plan_id,
+@@ -389,7 +414,9 @@ async fn update_plan_item(State(st): State<AppState>, headers: HeaderMap, Path((
+         .fetch_optional(&mut *tx)
+         .await?;
+     let (status, arrival_id) = plan.ok_or_else(|| ApiError::not_found("plan_not_found", "plan does not exist"))?;
+-    let _ = &status;
++    if status != "draft" {
++        return Err(ApiError::conflict("plan_immutable", "issued plans cannot be modified; record a compensation instead"));
++    }
+     let item: Option<(String, String)> = sqlx::query_as("SELECT mode, track_id FROM hump_plan_items WHERE plan_id = $1 AND wagon_id = $2")
+         .bind(&plan_id)
+         .bind(&wagon_id)
+diff --git a/crates/common/src/lib.rs b/crates/common/src/lib.rs
+index cae1811..310841f 100644
+--- a/crates/common/src/lib.rs
++++ b/crates/common/src/lib.rs
+@@ -148,12 +148,40 @@ pub fn idem_begin(scope: &str, headers: &HeaderMap, body: &Value) -> ApiResult<I
+ }
+ 
+ impl Idem {
+-    pub async fn open(&self, _tx: &mut Transaction<'_, Postgres>) -> ApiResult<Option<(u16, Value)>> {
+-        // Legacy behaviour: no idempotency record is kept.
++    pub async fn open(&self, tx: &mut Transaction<'_, Postgres>) -> ApiResult<Option<(u16, Value)>> {
++        sqlx::query("INSERT INTO idempotency(scope, key, request_hash, status_code, response) VALUES ($1, $2, $3, 0, 'null'::jsonb) ON CONFLICT (scope, key) DO NOTHING")
++            .bind(&self.scope)
++            .bind(&self.key)
++            .bind(&self.req_hash)
++            .execute(&mut **tx)
++            .await?;
++        let row: (String, i32, Value) = sqlx::query_as(
++            "SELECT request_hash, status_code, response FROM idempotency WHERE scope = $1 AND key = $2 FOR UPDATE",
++        )
++        .bind(&self.scope)
++        .bind(&self.key)
++        .fetch_one(&mut **tx)
++        .await?;
++        if row.0 != self.req_hash {
++            return Err(ApiError::conflict(
++                "idempotency_key_conflict",
++                "Idempotency-Key was reused with a different request body",
++            ));
++        }
++        if row.1 != 0 {
++            return Ok(Some((row.1 as u16, row.2)));
++        }
+         Ok(None)
+     }
+ 
+-    pub async fn store(&self, _tx: &mut Transaction<'_, Postgres>, _status: u16, _body: &Value) -> ApiResult<()> {
++    pub async fn store(&self, tx: &mut Transaction<'_, Postgres>, status: u16, body: &Value) -> ApiResult<()> {
++        sqlx::query("UPDATE idempotency SET status_code = $3, response = $4 WHERE scope = $1 AND key = $2")
++            .bind(&self.scope)
++            .bind(&self.key)
++            .bind(status as i32)
++            .bind(body.clone())
++            .execute(&mut **tx)
++            .await?;
+         Ok(())
+     }
+ }
+@@ -169,27 +197,23 @@ pub async fn outbox_push(tx: &mut Transaction<'_, Postgres>, topic: &str, aggreg
+ }
+ 
+ pub async fn finalize(
+-    tx: Transaction<'_, Postgres>,
++    mut tx: Transaction<'_, Postgres>,
+     pool: &PgPool,
+     headers: &HeaderMap,
+-    _idem: &Idem,
++    idem: &Idem,
+     events: &[(&str, &str, Value)],
+     status: u16,
+     resp: &Value,
+ ) -> ApiResult<()> {
+-    tx.commit().await?;
+     for (topic, aggregate_id, payload) in events {
+-        sqlx::query("INSERT INTO outbox(topic, aggregate_id, payload) VALUES ($1, $2, $3)")
+-            .bind(*topic)
+-            .bind(*aggregate_id)
+-            .bind(payload.clone())
+-            .execute(pool)
+-            .await?;
++        outbox_push(&mut tx, topic, aggregate_id, payload).await?;
+     }
+     if injected_failure(headers) {
+         return Err(ApiError::internal("injected_failure", "injected failure before commit"));
+     }
+-    let _ = (status, resp);
++    idem.store(&mut tx, status, resp).await?;
++    tx.commit().await?;
++    let _ = pool;
+     Ok(())
+ }
+ 
+diff --git a/crates/cutoverd/src/main.rs b/crates/cutoverd/src/main.rs
+index 864e286..b39e5c4 100644
+--- a/crates/cutoverd/src/main.rs
++++ b/crates/cutoverd/src/main.rs
+@@ -81,7 +81,10 @@ fn legacy_rows() -> ApiResult<Vec<LedgerRow>> {
+ }
+ 
+ fn canonical_line(r: &LedgerRow) -> String {
+-    format!("{}|{}|{}|{}|{}", r.entry_key, r.wagon_id, r.track_id, r.amount_mm, r.amount_kg)
++    format!(
++        "{}|{}|{}|{}|{}|{}",
++        r.entry_key, r.entry_version, r.wagon_id, r.track_id, r.amount_mm, r.amount_kg
++    )
+ }
+ 
+ fn ledger_hash(rows: &[LedgerRow]) -> String {
+@@ -90,13 +93,13 @@ fn ledger_hash(rows: &[LedgerRow]) -> String {
+ }
+ 
+ fn cutover_allowed(
+-    _expected_hash: &str,
+-    _legacy_hash: &str,
+-    _target_hash: &str,
+-    _legacy_count: usize,
+-    _target_count: usize,
++    expected_hash: &str,
++    legacy_hash: &str,
++    target_hash: &str,
++    legacy_count: usize,
++    target_count: usize,
+ ) -> bool {
+-    true
++    expected_hash == legacy_hash && target_hash == legacy_hash && legacy_count == target_count
+ }
+ 
+ async fn target_rows(tx: &mut sqlx::Transaction<'_, sqlx::Postgres>) -> ApiResult<Vec<LedgerRow>> {
+diff --git a/crates/yardd/src/main.rs b/crates/yardd/src/main.rs
+index d6e40e2..a6f2688 100644
+--- a/crates/yardd/src/main.rs
++++ b/crates/yardd/src/main.rs
+@@ -81,46 +81,86 @@ async fn create_shift(State(st): State<AppState>, headers: HeaderMap, Json(body)
+     Ok(ok_json(201, resp))
+ }
+ 
+-async fn check_shift_overlap(_tx: &mut Transaction<'_, Postgres>, _loco_id: &str, _starts_at: DateTime<Utc>, _ends_at: DateTime<Utc>) -> ApiResult<()> {
++async fn check_shift_overlap(tx: &mut Transaction<'_, Postgres>, loco_id: &str, starts_at: DateTime<Utc>, ends_at: DateTime<Utc>) -> ApiResult<()> {
++    let conflict: Option<(String,)> = sqlx::query_as(
++        "SELECT id FROM shifts WHERE loco_id = $1 AND tstzrange(starts_at, ends_at, '[)') && tstzrange($2, $3, '[)') LIMIT 1",
++    )
++    .bind(loco_id)
++    .bind(starts_at)
++    .bind(ends_at)
++    .fetch_optional(&mut **tx)
++    .await?;
++    if conflict.is_some() {
++        return Err(ApiError::conflict("shift_overlap", "shift overlaps an existing shift of the same loco"));
++    }
+     Ok(())
+ }
+ 
+-async fn check_task_overlap(_tx: &mut Transaction<'_, Postgres>, _loco_id: &str, _starts_at: DateTime<Utc>, _ends_at: DateTime<Utc>) -> ApiResult<()> {
++async fn check_task_overlap(tx: &mut Transaction<'_, Postgres>, loco_id: &str, starts_at: DateTime<Utc>, ends_at: DateTime<Utc>) -> ApiResult<()> {
++    let conflict: Option<(String,)> = sqlx::query_as(
++        "SELECT id FROM shunt_tasks WHERE loco_id = $1 AND status <> 'cancelled' AND tstzrange(starts_at, ends_at, '[)') && tstzrange($2, $3, '[)') LIMIT 1",
++    )
++    .bind(loco_id)
++    .bind(starts_at)
++    .bind(ends_at)
++    .fetch_optional(&mut **tx)
++    .await?;
++    if conflict.is_some() {
++        return Err(ApiError::conflict("task_overlap", "task overlaps another non-cancelled task of the same loco"));
++    }
+     Ok(())
+ }
+ 
+-fn check_task_in_shift(_shift_starts: DateTime<Utc>, _shift_ends: DateTime<Utc>, _starts_at: DateTime<Utc>, _ends_at: DateTime<Utc>) -> ApiResult<()> {
++fn check_task_in_shift(shift_starts: DateTime<Utc>, shift_ends: DateTime<Utc>, starts_at: DateTime<Utc>, ends_at: DateTime<Utc>) -> ApiResult<()> {
++    if starts_at < shift_starts || ends_at > shift_ends {
++        return Err(ApiError::unprocessable("task_outside_shift", "task must lie inside its shift window"));
++    }
+     Ok(())
+ }
+ 
+-fn capacity_ok(used_len: i64, _used_wt: i64, add_len: i64, _add_wt: i64, cap_len: i64, _cap_wt: i64) -> bool {
+-    used_len + add_len <= cap_len
++fn capacity_ok(used_len: i64, used_wt: i64, add_len: i64, add_wt: i64, cap_len: i64, cap_wt: i64) -> bool {
++    used_len + add_len <= cap_len && used_wt + add_wt <= cap_wt
+ }
+ 
+-async fn ensure_parent_done(_tx: &mut Transaction<'_, Postgres>, _depends_on: Option<&str>) -> ApiResult<()> {
++async fn ensure_parent_done(tx: &mut Transaction<'_, Postgres>, depends_on: Option<&str>) -> ApiResult<()> {
++    if let Some(parent_id) = depends_on {
++        let parent: Option<(String,)> = sqlx::query_as("SELECT status FROM shunt_tasks WHERE id = $1")
++            .bind(parent_id)
++            .fetch_optional(&mut **tx)
++            .await?;
++        match parent {
++            Some((status,)) if status == "done" => {}
++            _ => return Err(ApiError::conflict("dependency_not_done", "depends_on task is not done yet")),
++        }
++    }
+     Ok(())
+ }
+ 
+-async fn ensure_no_active_dependents(_tx: &mut Transaction<'_, Postgres>, _task_id: &str) -> ApiResult<()> {
++async fn ensure_no_active_dependents(tx: &mut Transaction<'_, Postgres>, task_id: &str) -> ApiResult<()> {
++    let active: Option<(String,)> = sqlx::query_as(
++        "SELECT id FROM shunt_tasks WHERE depends_on = $1 AND status NOT IN ('done', 'cancelled') LIMIT 1",
++    )
++    .bind(task_id)
++    .fetch_optional(&mut **tx)
++    .await?;
++    if active.is_some() {
++        return Err(ApiError::conflict("dependents_active", "cancel dependent tasks first"));
++    }
+     Ok(())
+ }
+ 
+-static USAGE_CACHE: std::sync::OnceLock<std::sync::Mutex<HashMap<String, (i64, i64)>>> = std::sync::OnceLock::new();
+-
+-fn usage_cache() -> &'static std::sync::Mutex<HashMap<String, (i64, i64)>> {
+-    USAGE_CACHE.get_or_init(|| std::sync::Mutex::new(HashMap::new()))
+-}
+-
+-async fn lock_track_and_usage(pool: &PgPool, track_id: &str) -> ApiResult<TrackUsage> {
+-    let cap: Option<(i64, i64)> = sqlx::query_as("SELECT length_mm, weight_kg FROM tracks WHERE id = $1")
++async fn lock_track_and_usage(tx: &mut Transaction<'_, Postgres>, track_id: &str) -> ApiResult<TrackUsage> {
++    let cap: Option<(i64, i64)> = sqlx::query_as("SELECT length_mm, weight_kg FROM tracks WHERE id = $1 FOR UPDATE")
+         .bind(track_id)
+-        .fetch_optional(pool)
++        .fetch_optional(&mut **tx)
+         .await?;
+     let (cap_len, cap_wt) = cap.ok_or_else(|| ApiError::not_found("track_not_found", "track does not exist"))?;
+-    let (used_len, used_wt) = usage_cache()
+-        .lock()
+-        .map(|map| map.get(track_id).copied().unwrap_or((0, 0)))
+-        .unwrap_or((0, 0));
++    let (used_len, used_wt): (i64, i64) = sqlx::query_as(
++        "SELECT COALESCE(SUM(length_mm), 0)::bigint, COALESCE(SUM(weight_kg), 0)::bigint FROM track_occupancy WHERE track_id = $1 AND released_at IS NULL",
++    )
++    .bind(track_id)
++    .fetch_one(&mut **tx)
++    .await?;
+     Ok(TrackUsage { cap_len, cap_wt, used_len, used_wt })
+ }
+ 
+@@ -284,7 +324,7 @@ async fn place_wagon(State(st): State<AppState>, headers: HeaderMap, Path(track_
+         tx.commit().await?;
+         return Ok(ok_json(status, cached));
+     }
+-    let usage = lock_track_and_usage(&st.pool, &track_id).await?;
++    let usage = lock_track_and_usage(&mut tx, &track_id).await?;
+     let placed: Option<(String,)> = sqlx::query_as("SELECT track_id FROM track_occupancy WHERE wagon_id = $1 AND released_at IS NULL")
+         .bind(&wagon_id)
+         .fetch_optional(&mut *tx)
+@@ -308,7 +348,6 @@ async fn place_wagon(State(st): State<AppState>, headers: HeaderMap, Path(track_
+         .bind(weight_kg)
+         .execute(&mut *tx)
+         .await?;
+-    *usage_cache().lock().unwrap().entry(track_id.clone()).or_insert((0, 0)) = (usage.used_len + length_mm, usage.used_wt + weight_kg);
+     let resp = json!({
+         "track_id": &track_id,
+         "wagon_id": &wagon_id,
+diff --git a/migrations/001_init.sql b/migrations/001_init.sql
+index bd292b3..8dc1990 100644
+--- a/migrations/001_init.sql
++++ b/migrations/001_init.sql
+@@ -76,7 +76,8 @@ CREATE TABLE IF NOT EXISTS shifts (
+   loco_id TEXT NOT NULL REFERENCES locos(id),
+   starts_at TIMESTAMPTZ NOT NULL,
+   ends_at TIMESTAMPTZ NOT NULL,
+-  CHECK (ends_at > starts_at)
++  CHECK (ends_at > starts_at),
++  CONSTRAINT shifts_no_overlap EXCLUDE USING gist (loco_id WITH =, tstzrange(starts_at, ends_at, '[)') WITH &&)
+ );
+ 
+ CREATE TABLE IF NOT EXISTS shunt_tasks (
+@@ -89,7 +90,8 @@ CREATE TABLE IF NOT EXISTS shunt_tasks (
+   ends_at TIMESTAMPTZ NOT NULL,
+   status TEXT NOT NULL DEFAULT 'planned' CHECK (status IN ('planned', 'active', 'done', 'cancelled')),
+   depends_on TEXT REFERENCES shunt_tasks(id),
+-  CHECK (ends_at > starts_at)
++  CHECK (ends_at > starts_at),
++  CONSTRAINT tasks_no_overlap EXCLUDE USING gist (loco_id WITH =, tstzrange(starts_at, ends_at, '[)') WITH &&) WHERE (status <> 'cancelled')
+ );
+ 
+ CREATE TABLE IF NOT EXISTS plan_compensations (

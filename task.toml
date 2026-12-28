@@ -1,0 +1,23 @@
+version = "1.0"
+
+[metadata]
+author_name = "RakeLoom Task Authors"
+difficulty = "expert"
+category = "backend"
+tags = ["migration", "rust", "postgresql", "mysql", "logistics", "concurrency", "ultra-long-horizon"]
+estimated_duration_sec = 14400
+expert_time_estimate_min = 240
+license = "Apache-2.0"
+
+[verifier]
+timeout_sec = 1800.0
+
+[agent]
+timeout_sec = 14400.0
+
+[environment]
+build_timeout_sec = 3600.0
+cpus = 4
+memory_mb = 8192
+storage_mb = 20480
+allow_internet = true

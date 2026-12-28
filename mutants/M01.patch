@@ -1,0 +1,13 @@
+diff --git a/crates/arrivald/src/main.rs b/crates/arrivald/src/main.rs
+index bf1f890..1782871 100644
+--- a/crates/arrivald/src/main.rs
++++ b/crates/arrivald/src/main.rs
+@@ -182,7 +182,7 @@ async fn create_plan(State(st): State<AppState>, headers: HeaderMap, Path(arriva
+     let idem = idem_begin(&scope, &headers, &body)?;
+     let hump_id = need_str(&body, "hump_id")?;
+     let plan_second_raw = parse_ts(&need_str(&body, "plan_second")?)?;
+-    let run_second = truncate_second(plan_second_raw);
++    let run_second = plan_second_raw;
+     let assignments = body.get("assignments").and_then(|a| a.as_array()).cloned().unwrap_or_default();
+     let mut tx = st.pool.begin().await?;
+     if let Some((status, cached)) = idem.open(&mut tx).await? {

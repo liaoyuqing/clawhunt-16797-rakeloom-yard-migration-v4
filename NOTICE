@@ -1,0 +1,13 @@
+RakeLoom — synthetic railway classification-yard migration benchmark task.
+Copyright 2026 the RakeLoom task authors.
+
+This repository's original contents (task text, legacy monolith source, Rust reference
+services, tests, mutants, plan, evidence, fixtures and documentation) are licensed under
+the Apache License, Version 2.0 (see LICENSE).
+
+The station, wagons, tracks, timetables and legacy ledger are entirely synthetic and were
+written for this benchmark. No real railway operator data, personal data, production
+database, valid credential or proprietary material is included.
+
+Third-party components keep their own licenses; see THIRD_PARTY.md and sbom/.
+

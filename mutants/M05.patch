@@ -1,0 +1,13 @@
+diff --git a/crates/arrivald/src/main.rs b/crates/arrivald/src/main.rs
+index bf1f890..d3e88d2 100644
+--- a/crates/arrivald/src/main.rs
++++ b/crates/arrivald/src/main.rs
+@@ -135,7 +135,7 @@ async fn add_wagon(State(st): State<AppState>, headers: HeaderMap, Path(arrival_
+ }
+ 
+ fn plan_mode(no_hump: bool, requested: Option<&str>) -> ApiResult<String> {
+-    if no_hump {
++    if no_hump && false {
+         if let Some(m) = requested {
+             if m != "push" {
+                 return Err(ApiError::unprocessable(

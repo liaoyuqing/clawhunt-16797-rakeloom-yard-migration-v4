@@ -1,0 +1,13 @@
+diff --git a/crates/cutoverd/src/main.rs b/crates/cutoverd/src/main.rs
+index b39e5c4..389efaa 100644
+--- a/crates/cutoverd/src/main.rs
++++ b/crates/cutoverd/src/main.rs
+@@ -88,7 +88,7 @@ fn canonical_line(r: &LedgerRow) -> String {
+ }
+ 
+ fn ledger_hash(rows: &[LedgerRow]) -> String {
+-    let lines: Vec<String> = rows.iter().map(canonical_line).collect();
++    let lines: Vec<String> = rows.iter().rev().map(canonical_line).collect();
+     sha256_hex(&lines.join("\n"))
+ }
+ 

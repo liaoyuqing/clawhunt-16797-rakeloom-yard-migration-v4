@@ -1,0 +1,13 @@
+diff --git a/crates/common/src/lib.rs b/crates/common/src/lib.rs
+index 310841f..9631e6c 100644
+--- a/crates/common/src/lib.rs
++++ b/crates/common/src/lib.rs
+@@ -162,7 +162,7 @@ impl Idem {
+         .bind(&self.key)
+         .fetch_one(&mut **tx)
+         .await?;
+-        if row.0 != self.req_hash {
++        if row.0 != self.req_hash && false {
+             return Err(ApiError::conflict(
+                 "idempotency_key_conflict",
+                 "Idempotency-Key was reused with a different request body",

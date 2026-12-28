@@ -1,0 +1,28 @@
+{
+  "generated_utc": "2026-12-28T14:46:03Z",
+  "runs": [
+    "RUN=1 start=2026-12-28T14:42:21Z end=2026-12-28T14:43:28Z probe_ok=1 uid=10001 digest=8a2da7114a1d181c1d2c2c54f6def324cb58db209aa57936e6b9e6dd3be41dc0 output=PROBE_ONCE_OK seed=locked services=4 db=ok digest=8a2da7114a1d181c1d2c2c54f6def324cb58db209aa57936e6b9e6dd3be41dc0",
+    "RUN=2 start=2026-12-28T14:43:33Z end=2026-12-28T14:44:38Z probe_ok=1 uid=10001 digest=8a2da7114a1d181c1d2c2c54f6def324cb58db209aa57936e6b9e6dd3be41dc0 output=PROBE_ONCE_OK seed=locked services=4 db=ok digest=8a2da7114a1d181c1d2c2c54f6def324cb58db209aa57936e6b9e6dd3be41dc0",
+    "RUN=3 start=2026-12-28T14:44:43Z end=2026-12-28T14:46:03Z probe_ok=1 uid=10001 digest=8a2da7114a1d181c1d2c2c54f6def324cb58db209aa57936e6b9e6dd3be41dc0 output=PROBE_ONCE_OK seed=locked services=4 db=ok digest=8a2da7114a1d181c1d2c2c54f6def324cb58db209aa57936e6b9e6dd3be41dc0"
+  ],
+  "digests": [
+    "8a2da7114a1d181c1d2c2c54f6def324cb58db209aa57936e6b9e6dd3be41dc0",
+    "8a2da7114a1d181c1d2c2c54f6def324cb58db209aa57936e6b9e6dd3be41dc0",
+    "8a2da7114a1d181c1d2c2c54f6def324cb58db209aa57936e6b9e6dd3be41dc0"
+  ],
+  "locked_digest": "8a2da7114a1d181c1d2c2c54f6def324cb58db209aa57936e6b9e6dd3be41dc0",
+  "locked": true,
+  "stable": true,
+  "fail": false,
+  "non_root_uid": [
+    "10001",
+    "10001",
+    "10001"
+  ],
+  "compose_internal_network": "yardnet is declared internal: true, so the stack has no external route",
+  "files": {
+    "environment/docker-compose.yaml": "b3b89eceb2c6006af19654834f4ac58e3089ec3e3af52418c564ad78942ff377",
+    "environment/Dockerfile": "e639b13fecb24314b664908b1fe8c65083ccde86a7951e2a05cb8f97aee09586",
+    "environment/fixtures/seed_manifest.json": "284195386ca1735c0817f1e327651554d7ebd174cb7cd91fbba9977f3a810e8c"
+  }
+}

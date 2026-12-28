@@ -1,0 +1,20 @@
+diff --git a/crates/arrivald/src/main.rs b/crates/arrivald/src/main.rs
+index bf1f890..0a83f2e 100644
+--- a/crates/arrivald/src/main.rs
++++ b/crates/arrivald/src/main.rs
+@@ -387,7 +387,14 @@ async fn compensate_plan(State(st): State<AppState>, headers: HeaderMap, Path(pl
+     .bind(&reason)
+     .fetch_one(&mut *tx)
+     .await?;
+-    // The issued plan row and its items stay untouched; the correction lives in plan_compensations.
++    if let Some(ref tt) = to_track {
++        sqlx::query("UPDATE hump_plan_items SET track_id = $3 WHERE plan_id = $1 AND wagon_id = $2")
++            .bind(&plan_id)
++            .bind(&wagon_id)
++            .bind(tt)
++            .execute(&mut *tx)
++            .await?;
++    }
+     let resp = json!({
+         "compensation_id": inserted.0,
+         "plan_id": &plan_id,

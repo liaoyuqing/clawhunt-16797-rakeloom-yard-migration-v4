@@ -1,0 +1,13 @@
+diff --git a/crates/arrivald/src/main.rs b/crates/arrivald/src/main.rs
+index bf1f890..0403434 100644
+--- a/crates/arrivald/src/main.rs
++++ b/crates/arrivald/src/main.rs
+@@ -319,7 +319,7 @@ async fn issue_plan(State(st): State<AppState>, headers: HeaderMap, Path(plan_id
+     .bind(&plan_id)
+     .fetch_one(&mut *tx)
+     .await?;
+-    if missing > 0 {
++    if missing > 0 && false {
+         return Err(ApiError::conflict(
+             "plan_stale",
+             "plan does not cover every wagon currently registered for the arrival",

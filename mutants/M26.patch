@@ -1,0 +1,15 @@
+diff --git a/crates/common/src/lib.rs b/crates/common/src/lib.rs
+index 310841f..ff2dd35 100644
+--- a/crates/common/src/lib.rs
++++ b/crates/common/src/lib.rs
+@@ -208,9 +208,7 @@ pub async fn finalize(
+     for (topic, aggregate_id, payload) in events {
+         outbox_push(&mut tx, topic, aggregate_id, payload).await?;
+     }
+-    if injected_failure(headers) {
+-        return Err(ApiError::internal("injected_failure", "injected failure before commit"));
+-    }
++    let _ = headers;
+     idem.store(&mut tx, status, resp).await?;
+     tx.commit().await?;
+     let _ = pool;
